@@ -1,0 +1,42 @@
+{
+  "api": 102,
+  "commit": "78ecbd20ef235b486e49ad818d53dc1d792caa0f",
+  "host_files": {
+    "runtime/src/main/java/com/mikeyphw/hooklab/runtime/BuiltinRegistry.java": "8d5c937b83d9c04397f840dd38dbf9f811730e9b828463609241748e3d30c998",
+    "runtime/src/main/java/com/mikeyphw/hooklab/runtime/distribution/DistributionIndex.java": "0d3633beb16625139812ecb264584d421b52b5b1661f14df0e2e71a5b1359827",
+    "runtime/src/main/java/com/mikeyphw/hooklab/runtime/pack/HookPack.java": "0e876f61f6c51e617a3215d8e4f65f415747cf8f01ae3d2fc762bda318768362",
+    "runtime/src/main/java/com/mikeyphw/hooklab/runtime/pack/PackHookTransaction.java": "06f66802fb9dec0edab7e22bb26fcdef5063cfa0d2d2e56160b5872b3ef0621c",
+    "runtime/src/main/java/com/mikeyphw/hooklab/runtime/pack/PackPolicy.java": "8f6f4a39d724fd450e2d9ca58994889799b345bae761b770ea0bc3a5fc11a8f9",
+    "runtime/src/main/java/com/mikeyphw/hooklab/runtime/pack/PackPublication.java": "bbce1b933a484678bf205a5b372b0b1f6866a7dc317bfdace2c29eec9bc89102",
+    "runtime/src/main/java/com/mikeyphw/hooklab/runtime/pack/PackSnapshot.java": "ecb544e173897464502702d254fd6ee0095b0c9bd455eaa07f1ec44f3045df36",
+    "runtime/src/main/java/com/mikeyphw/hooklab/runtime/pack/PackStore.java": "818ed46dcda91dab8b95836531fe9ebbb63271e09a44019c2170845b51a1142e",
+    "runtime/src/main/resources/META-INF/hooklab/builtin-registry.json": "adcdf1bd8e04d70b16f23796a475bba467cc74ccfaef1bca6ef0f42d35c2ed6f",
+    "runtime/src/main/resources/META-INF/hooklab/pack-catalog.json": "1e19dd8fb1a434169d19e512632a27e3ad7f5f94fe55f7c3116429f735ab25ba",
+    "scripts/qa/sdk_cache.py": "e17fbd25421f803262f6e55cd0f74e1bc3f74f8ad1699542c5b9f6f007ad24fa",
+    "sdk/src/main/java/com/mikeyphw/hooklab/sdk/ChatGptConfig.java": "a2e898e1d15c3217fe39c3662fc6db68f8ddddaae987c8b6e96b5a86f0dddf8a",
+    "sdk/src/main/java/com/mikeyphw/hooklab/sdk/FieldConfig.java": "f99f096c72f458c0c762abaf7b0d6ee96dbd430648023e4e5bbb9b5ec3f60d28",
+    "sdk/src/main/java/com/mikeyphw/hooklab/sdk/HookSdk.java": "41dc6b3d9dd6069d806bbafc4226ca5a0e23bf866e43d38a5ef3ea827f0fc4ac",
+    "sdk/src/main/java/com/mikeyphw/hooklab/sdk/ModuleConfig.java": "de8db013b89b6a2140f9f3de93582f9fb3b287c12b32ebb7c92871829e2faf0d",
+    "sdk/src/main/java/com/mikeyphw/hooklab/sdk/ModuleUiResources.java": "76de646542de3fe45b8c5a587e96e73cb6c852b0b086776bf6712e750ebaba13",
+    "sdk/src/main/java/com/mikeyphw/hooklab/sdk/PackDefinitions.java": "f395270cf49003bfe5df687987eb3c0994fe3d7f7c8a4e4080de781ddcda72a2",
+    "sdk/src/main/java/com/mikeyphw/hooklab/sdk/PackDiagnostics.java": "084ccb38dcc81c5412fdcd00e88568443bdebabfaa2cc6928820888f7382901c",
+    "sdk/src/main/java/com/mikeyphw/hooklab/sdk/PackHookApi.java": "e96c08d6d60aebb73d66bbc794a0c220ca62bbab6544d694439bfb07f6923ee3",
+    "sdk/src/main/java/com/mikeyphw/hooklab/sdk/PackHookContext.java": "58e17926b2f1007c4e285a01f46e8980ab9218c1265d67e8227a7671508f197b",
+    "sdk/src/main/java/com/mikeyphw/hooklab/sdk/PackPreviewContract.java": "d22d06483fe527b84d5f80c1c478223d928e080c5cb8ba0bbf5400bdd34d567b"
+  },
+  "repository": "Mikeyphw/MikeysHookLab",
+  "schema": "hooklab.modules.host-lock.v1",
+  "sdk_version": 1,
+  "seed_files": {
+    "docs/roadmaps/merlin-fieldkit.md": "0965b09eb638fa47e4faa374196b5b8dbd7c607b8d87baa6229a0bdfdb23fda1",
+    "modules/merlin/evidence/merlin-4030276.json": "cff0f6242eeecb67783c107b56062aa7ff3fa0736608cbb395ea770bb5c03312",
+    "modules/merlin/evidence/mfk01a-observation-policy.json": "4634b99eae87d687454e90ecf46d78f3337104d16a193c27871ceea5bfd2e49e",
+    "modules/merlin/src/DetectionTracker.java": "d9d1857cac99bee4a7f13d5dd5f3d80feb871f3d530a28000584b4983f71ff65",
+    "modules/merlin/src/Entrypoint.java": "c63ec0c0de7a9a74629f6b2ff703dae33b88204c3497386273257f2b20641fb8",
+    "modules/merlin/src/MerlinDetectionNotice.java": "a5baaf3074b6d172efa1e5390b3ed59a9ee316aa274dead6296674c50e9c1811",
+    "scripts/qa/MerlinDetectionChecks.java": "ab33b5939aed66e52011cd431b4eb5d03a785bfe2ce9b414cc5717311ca675b5",
+    "scripts/qa/MerlinHookChecks.java": "795fe5a85122d5c82ac8f5ab0e6121950acda20ff3dd94d4eea1d9a1b09f9865",
+    "scripts/qa/test_merlin_pack.py": "b386e315cf7b69027c54ac2c1332b1764665be8d6d9dcd7b552e8fb7f031f327"
+  },
+  "tree": "6ed325462110074b01e36bd42fcf167cdc803bad"
+}

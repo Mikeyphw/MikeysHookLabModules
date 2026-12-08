@@ -1,0 +1,13 @@
+[project]
+runner = "command"
+platform = "android"
+[workspace]
+default_target = "merlin"
+[targets.merlin]
+runner = "command"
+root = "."
+[targets.merlin.jobs.source]
+runner = "command"
+command = ["python3", "-B", "tools/check.py", "test"]
+[targets.merlin.workflows]
+ci = ["job:source"]

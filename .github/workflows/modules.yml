@@ -1,0 +1,51 @@
+name: HookLab Modules CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  merlin:
+    name: Merlin source and unsigned DEX
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      HOOKLAB_SDK_ROOT: ${{ github.workspace }}/framework
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: modules-workspace
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Mikeyphw/MikeysHookLab
+          ref: '78ecbd20ef235b486e49ad818d53dc1d792caa0f'
+          path: framework
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Pinned host and real module JVM tests
+        working-directory: modules-workspace
+        run: python3 -B tools/check.py test
+      - uses: android-actions/setup-android@v4.0.4
+      - name: Install reviewed Android build package versions
+        working-directory: framework
+        run: python3 -B scripts/qa/sdk_cache.py prepare --group build
+      - name: Build isolated unsigned DEX
+        working-directory: modules-workspace
+        run: python3 -B tools/check.py build --out "$RUNNER_TEMP/merlin-unsigned"
+      - name: Verify exact unsigned artifact receipt
+        working-directory: modules-workspace
+        run: python3 -B tools/check.py verify --out "$RUNNER_TEMP/merlin-unsigned"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: merlin-unsigned-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/merlin-unsigned/
+          if-no-files-found: error
+          retention-days: 14

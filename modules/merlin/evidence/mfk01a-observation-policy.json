@@ -1,0 +1,14 @@
+{
+  "milestone": "MFK01A",
+  "target_version_code": 4030276,
+  "clock": "elapsedRealtime",
+  "time_origin": "first_valid_foreground_observation",
+  "acoustic_event_timestamp": false,
+  "persists_species": false,
+  "session_key": "Reviewed LiveRecordingUiState date field; equality, not wall-clock arithmetic",
+  "gap_policy": "Cancel notice and discard queued observations; retain bounded first-seen map for the same session. Rebaseline on the first valid foreground frame.",
+  "notice_timestamp": "Earliest first observation among the coalesced newly seen identities, relative to tracking start, including elapsed gaps. No species name or identifier in notice.",
+  "limits": "4096 identities, 256 characters per identity, five-second notice interval. Overflow suppresses the recording until a new session or observed stop.",
+  "reset_policy": "Observed stop, changed session, or observed inactive callback clears session history. Framework bypass of inactive callbacks means revocation is not a guaranteed immediate memory wipe; process teardown frees all in-memory state.",
+  "device_status": "PENDING: synthetic tests do not establish real Merlin render lifecycle or timestamp accuracy"
+}

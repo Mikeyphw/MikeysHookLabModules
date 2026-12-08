@@ -1,0 +1,17 @@
+{
+  "api": 102,
+  "entrypoint": "com.mikeyphw.hooklab.modules.merlin.Entrypoint",
+  "hooks": [
+    {
+      "id": "merlin.soundid.new_species",
+      "max_version": 4030276,
+      "min_version": 4030276,
+      "package": "com.labs.merlinbirdid.app"
+    }
+  ],
+  "module_id": "merlin",
+  "schema": "hooklab.module.manifest.v1",
+  "sdk_max": 1,
+  "sdk_min": 1,
+  "version": "1.0.0"
+}

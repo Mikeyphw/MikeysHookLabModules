@@ -1,0 +1,521 @@
+{
+  "apk_bytes": 168312381,
+  "apk_sha256": "b0f962dad499d7a642c9855c28d95de12533a2c96239a89203dd3b8fc57325a8",
+  "dex_sha256": {
+    "classes.dex": "dfa0a23b9281056a503bf9c0f67c66eb3602252cab4d16d7dd4d1d076883f1c7",
+    "classes2.dex": "1c6747959ab5dbe726faef86c6a869997c725b43408cac825dcd9157e3be55cc",
+    "classes3.dex": "60438a0623da8d3b6de2de52e374630fe2c46f855d2673fc07595a8c33522375",
+    "classes4.dex": "0efa186d41cc624ad3fc904220132ffa0c524aff79f97724f7dc2bf1c87b447a"
+  },
+  "field_evidence": [
+    {
+      "access_flags": 25,
+      "class": "Lcyg;",
+      "descriptor": "Landroid/os/Parcelable$Creator;",
+      "dex": "classes2.dex",
+      "name": "CREATOR",
+      "source": "SoundIdTaxon.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lcyg;",
+      "descriptor": "F",
+      "dex": "classes2.dex",
+      "name": "X",
+      "source": "SoundIdTaxon.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lcyg;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "Y",
+      "source": "SoundIdTaxon.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lcyg;",
+      "descriptor": "Lj8;",
+      "dex": "classes2.dex",
+      "name": "Z",
+      "source": "SoundIdTaxon.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lcyg;",
+      "descriptor": "Lie1;",
+      "dex": "classes2.dex",
+      "name": "b",
+      "source": "SoundIdTaxon.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lcyg;",
+      "descriptor": "Lmbi;",
+      "dex": "classes2.dex",
+      "name": "i",
+      "source": "SoundIdTaxon.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lcyg;",
+      "descriptor": "Ljava/util/List;",
+      "dex": "classes2.dex",
+      "name": "n",
+      "source": "SoundIdTaxon.kt"
+    },
+    {
+      "access_flags": 25,
+      "class": "Lfsa;",
+      "descriptor": "Lfsa;",
+      "dex": "classes2.dex",
+      "name": "B",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Lcjc;",
+      "dex": "classes2.dex",
+      "name": "A",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "a",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "b",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "c",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "d",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "e",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "f",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "g",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "h",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Ljava/util/List;",
+      "dex": "classes2.dex",
+      "name": "i",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Lj$/time/LocalDateTime;",
+      "dex": "classes2.dex",
+      "name": "j",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "k",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "l",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "m",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "n",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "o",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "p",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Ljava/lang/Integer;",
+      "dex": "classes2.dex",
+      "name": "q",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "r",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "s",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "t",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "u",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "v",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Landroid/net/Uri;",
+      "dex": "classes2.dex",
+      "name": "w",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "x",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Z",
+      "dex": "classes2.dex",
+      "name": "y",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "Lbjc;",
+      "dex": "classes2.dex",
+      "name": "z",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 25,
+      "class": "Lie1;",
+      "descriptor": "Landroid/os/Parcelable$Creator;",
+      "dex": "classes2.dex",
+      "name": "CREATOR",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/util/Date;",
+      "dex": "classes2.dex",
+      "name": "S1",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "T1",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "U1",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "V1",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "W1",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "X",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "X1",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "D",
+      "dex": "classes2.dex",
+      "name": "Y",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/lang/Long;",
+      "dex": "classes2.dex",
+      "name": "Y1",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/lang/Float;",
+      "dex": "classes2.dex",
+      "name": "Z",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "a1",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "b",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "name": "i",
+      "source": "BirdData.java"
+    },
+    {
+      "access_flags": 1,
+      "class": "Lie1;",
+      "descriptor": "I",
+      "dex": "classes2.dex",
+      "name": "n",
+      "source": "BirdData.java"
+    }
+  ],
+  "manifest": {
+    "package": "com.labs.merlinbirdid.app",
+    "versionCode": 4030276,
+    "versionName": "4.3"
+  },
+  "method_evidence": [
+    {
+      "access_flags": 17,
+      "class": "Lcyg;",
+      "descriptor": "()Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "instruction_count_16bit": 72,
+      "instructions_sha256": "1129978ae82e45256f6e4431693e507a0d5c8c2088761d3d1be9a22b9b33484a",
+      "name": "toString",
+      "source": "SoundIdTaxon.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Ledu/cornell/birds/merlin/soundid/deeplink/SoundIdDeepLinksActivity;",
+      "descriptor": "(Landroid/os/Bundle;)V",
+      "dex": "classes2.dex",
+      "instruction_count_16bit": 138,
+      "instructions_sha256": "4b25ea96259e9e6daa9a7b1fcca3c7a8dd4fad034675a899ebe9854cb0a524ca",
+      "name": "onCreate",
+      "source": "SoundIdDeepLinksActivity.kt"
+    },
+    {
+      "access_flags": 25,
+      "class": "Lesa;",
+      "descriptor": "(Lfsa;Ltx6;Lboe;Lgsa$o;Lgsa$p;Lyf7;Lyf7;Lyf7;Lyf7;Lyf7;Lyf7;Log7;Lyf7;Lyf7;Lag7;Lyf7;Lyf7;Lyf7;Lyf7;Lyf7;Lyf7;Lyf7;Lyf7;Lyf7;Lgf3;I)V",
+      "dex": "classes2.dex",
+      "instruction_count_16bit": 2726,
+      "instructions_sha256": "ce376e34b2af3d1b5b3149f1a9cfe0af7a38a6ba08f65cd52d1e9211b7ac16ac",
+      "name": "b",
+      "source": "LiveRecordingScreen.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lfsa;",
+      "descriptor": "()Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "instruction_count_16bit": 255,
+      "instructions_sha256": "cd21f2e627c6433313db6454a9a34a23fd2c5eb1d07ccc00a34277dce9661e12",
+      "name": "toString",
+      "source": "LiveRecordingUiState.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lgsa;",
+      "descriptor": "()V",
+      "dex": "classes2.dex",
+      "instruction_count_16bit": 106,
+      "instructions_sha256": "88d8a443172c6967d21e064157bc21815d85f9d8b73111d3a8091dc4536a6424",
+      "name": "g",
+      "source": "LiveRecordingViewModel.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lgsa;",
+      "descriptor": "()V",
+      "dex": "classes2.dex",
+      "instruction_count_16bit": 199,
+      "instructions_sha256": "b607f8d6c27be3a4e786b1bb58d997e98d229e625111834e4823d48138b5e00b",
+      "name": "h",
+      "source": "LiveRecordingViewModel.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lgsa;",
+      "descriptor": "()V",
+      "dex": "classes2.dex",
+      "instruction_count_16bit": 29,
+      "instructions_sha256": "af88965dd1ee930df8d8fdeb8ed95982ce4891a0f519b548e5f8e40357a502e7",
+      "name": "i",
+      "source": "LiveRecordingViewModel.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lgsa;",
+      "descriptor": "(Z)V",
+      "dex": "classes2.dex",
+      "instruction_count_16bit": 89,
+      "instructions_sha256": "a006af5583db84eca4f87f233529ed121dd7037ac7fdf77bf98762d60bda5d6e",
+      "name": "j",
+      "source": "LiveRecordingViewModel.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lira$m;",
+      "descriptor": "()V",
+      "dex": "classes2.dex",
+      "instruction_count_16bit": 10,
+      "instructions_sha256": "9a400b3855ba02d124674ee6cdf77a181dab1bc54f9dc87e01b894b38fc0647d",
+      "name": "dispose",
+      "source": "Effects.kt"
+    },
+    {
+      "access_flags": 17,
+      "class": "Lzqa;",
+      "descriptor": "(Ljava/lang/Object;)Ljava/lang/Object;",
+      "dex": "classes2.dex",
+      "instruction_count_16bit": 39,
+      "instructions_sha256": "b0c0e9fc8874bb4cf3fab942f2e4e980444b4c78b87e54516486fb4ed20cd51e",
+      "name": "d",
+      "source": "R8$$SyntheticClass"
+    }
+  ],
+  "runtime_verified": false,
+  "scope": "STATIC_APK_ONLY"
+}
