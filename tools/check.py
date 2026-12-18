@@ -80,7 +80,9 @@ def verify_dex(path,module='merlin'):
             raise ValueError('DEX descriptor length refused')
         name=raw[offset:offset+length]
         if not re.fullmatch(re.escape(prefix)+rb'[A-Za-z0-9_$]+;',name) or name in names:
-            raise ValueError('non-module or duplicate DEX class')
+            # Bounded public class descriptor, never payload or arbitrary bytes.
+            detail=name.decode('ascii') if re.fullmatch(rb'[A-Za-z0-9_$;/.-]{1,512}',name) else 'non-ASCII-or-invalid'
+            raise ValueError('non-module or duplicate DEX class: '+detail)
         names.add(name)
     if prefix+b'Entrypoint;' not in names:
         raise ValueError('missing module DEX entrypoint')
