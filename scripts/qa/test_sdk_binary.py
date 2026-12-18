@@ -79,6 +79,18 @@ class BinaryTests(unittest.TestCase):
             (out/'manifest.json').write_bytes(b'{}')
             with self.assertRaises(ValueError):check.verify_materialized(out,binary,lock,identity)
 
+    def test_obtainx_receipt_refuses_merlin_manifest_even_when_rehashed(self):
+        identity={'source_sha':'a'*40,'source_tree':'b'*40}
+        with mock.patch.object(sdk,'acquire',return_value=self.raw),sdk.dependency() as (binary,lock),tempfile.TemporaryDirectory() as temp:
+            out=Path(temp)
+            (out/'classes.dex').write_bytes(dex_fixture([b'Lcom/mikeyphw/hooklab/modules/obtainx/Entrypoint;']))
+            (out/'manifest.json').write_bytes(sdk.canonical(manifest('obtainx',binary)))
+            (out/'receipt.json').write_bytes(sdk.canonical(check.receipt(out,lock,identity)))
+            check.verify_materialized(out,binary,lock,identity,'obtainx')
+            (out/'manifest.json').write_bytes(sdk.canonical(manifest('merlin',binary)))
+            (out/'receipt.json').write_bytes(sdk.canonical(check.receipt(out,lock,identity)))
+            with self.assertRaises(ValueError):check.verify_materialized(out,binary,lock,identity,'obtainx')
+
     def test_wrong_lock_and_archive_rejected(self):
         for k,v in {'source_sha':'0'*40,'source_tree':'0'*40,'version':'1.0.1','api':103,'sdk_version':2,
                     'archive_sha256':'0'*64,'inputs_sha256':'0'*64,'archive_size':len(self.raw)+1}.items():
@@ -127,6 +139,25 @@ class DexBoundaryTests(unittest.TestCase):
                           good+[b'Lcom/mikeyphw/hooklab/runtime/pack/PackHookTransaction;']):
                 with self.subTest(names=names),self.assertRaises(ValueError):
                     p.write_bytes(dex_fixture(names));check.verify_dex(p)
+
+    def test_obtainx_namespace_and_receipt_are_not_interchangeable(self):
+        obtainx=b'Lcom/mikeyphw/hooklab/modules/obtainx/Entrypoint;'
+        merlin=b'Lcom/mikeyphw/hooklab/modules/merlin/Entrypoint;'
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'classes.dex'
+            p.write_bytes(dex_fixture([obtainx,b'Lcom/mikeyphw/hooklab/modules/obtainx/SourcePolicy-IA;',
+                b'Lcom/mikeyphw/hooklab/modules/obtainx/SourcePolicy-CC;']));check.verify_dex(p,'obtainx')
+            for foreign in (b'Lcom/mikeyphw/hooklab/modules/merlin/SourcePolicy-IA;',
+                            b'Lcom/mikeyphw/hooklab/modules/obtainx//SourcePolicy-IA;',
+                            b'Lcom/mikeyphw/hooklab/modules/obtainx/SourcePolicy.IA;'):
+                p.write_bytes(dex_fixture([obtainx,foreign]))
+                with self.assertRaises(ValueError):check.verify_dex(p,'obtainx')
+            p.write_bytes(dex_fixture([obtainx]));check.verify_dex(p,'obtainx')
+            with self.assertRaises(ValueError):check.verify_dex(p,'merlin')
+            p.write_bytes(dex_fixture([obtainx,merlin]))
+            with self.assertRaises(ValueError):check.verify_dex(p,'obtainx')
+            p.write_bytes(dex_fixture([obtainx,b'Lcom/mikeyphw/hooklab/sdk/HookSdk;']))
+            with self.assertRaises(ValueError):check.verify_dex(p,'obtainx')
 
     def test_receipt_binds_exact_binary_lock(self):
         lock=sdk.reviewed_lock()

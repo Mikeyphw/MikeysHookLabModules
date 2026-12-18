@@ -11,3 +11,12 @@ runner = "command"
 command = ["python3", "-B", "tools/check.py", "test"]
 [targets.merlin.workflows]
 ci = ["job:source"]
+
+[targets.obtainx]
+runner = "command"
+root = "."
+[targets.obtainx.jobs.source]
+runner = "command"
+command = ["python3", "-B", "tools/check.py", "test", "--module", "obtainx"]
+[targets.obtainx.workflows]
+ci = ["job:source"]

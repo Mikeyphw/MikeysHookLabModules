@@ -1,0 +1,31 @@
+{
+  "changed_from_projection": [
+    "DroidifyHook.java",
+    "NeoStoreHook.java",
+    "ObtainXBridge.java"
+  ],
+  "host_commit": "f5e5744fcab253f3cd99591dc7be840a794ccfb3",
+  "host_repository": "Mikeyphw/MikeysHookLab",
+  "host_tree": "63b59efb32321f9a8a616a405f2d75e547619d19",
+  "initial_candidate_sha256": {
+    "DroidifyHook.java": "c7f1fa8114a3fb16c367ba13d407e82ba23ea8a8ad7503025c0b6b716809b364",
+    "Entrypoint.java": "724f4a9554c5d438492521f34708953749770dd568b40fd059742ba2677ec350",
+    "NeoStoreAction.java": "70c5f44a61249d60072fd770a037eedad9a88722f0f85f53c70c85ac82df74f3",
+    "NeoStoreHook.java": "7b8c437580d9c5d4e7bccd840d519d68c39a2555a48e7337ed7bb1e470c25e0a",
+    "ObtainXBridge.java": "2c03af32271c4e38348e7be1c4cc6f972e168d2a274ed59703d43fef6a1fae7f",
+    "ObtainXIds.java": "94bb2f35883e1e1f7c155d862f98abb6cf9758590e56a81d022336006b721991",
+    "SourcePolicy.java": "b85828c7fec140cd0d07b913db81b1e39440da2eed29127a2cf6051ba69fac04",
+    "VerboseLogs.java": "9db07f83cda8d4f68a08dbe8bfcebf2c70a2ac545aaaae6aeaf25c358456cf5c"
+  },
+  "projected_sha256": {
+    "DroidifyHook.java": "02fae81b3db94857091957dcc6554f1aa09bba4b2c9e46c19a885fcbcfead002",
+    "Entrypoint.java": "724f4a9554c5d438492521f34708953749770dd568b40fd059742ba2677ec350",
+    "NeoStoreAction.java": "70c5f44a61249d60072fd770a037eedad9a88722f0f85f53c70c85ac82df74f3",
+    "NeoStoreHook.java": "75358d9104969ddcb14d601289eaa482c924376ca7b250a5223ef254fccb79e0",
+    "ObtainXBridge.java": "b385aaa9e9742c753147987a70dfef0de4127f716be8e7fed0e0362fff78d2f5",
+    "ObtainXIds.java": "94bb2f35883e1e1f7c155d862f98abb6cf9758590e56a81d022336006b721991",
+    "SourcePolicy.java": "b85828c7fec140cd0d07b913db81b1e39440da2eed29127a2cf6051ba69fac04",
+    "VerboseLogs.java": "9db07f83cda8d4f68a08dbe8bfcebf2c70a2ac545aaaae6aeaf25c358456cf5c"
+  },
+  "schema": "hooklab.obtainx.source-migration.v1"
+}

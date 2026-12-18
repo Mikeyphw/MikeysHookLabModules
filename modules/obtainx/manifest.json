@@ -1,0 +1,23 @@
+{
+  "api": 102,
+  "entrypoint": "com.mikeyphw.hooklab.modules.obtainx.Entrypoint",
+  "hooks": [
+    {
+      "id": "droidify.obtainx.manual",
+      "max_version": 780,
+      "min_version": 780,
+      "package": "com.looker.droidify"
+    },
+    {
+      "id": "neostore.obtainx.manual",
+      "max_version": 1304,
+      "min_version": 1304,
+      "package": "com.machiav3lli.fdroid"
+    }
+  ],
+  "module_id": "obtainx",
+  "schema": "hooklab.module.manifest.v1",
+  "sdk_max": 1,
+  "sdk_min": 1,
+  "version": "1.0.0"
+}
