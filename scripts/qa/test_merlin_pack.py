@@ -9,12 +9,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from module_sources import ROOT, HOST_ROOT, manifest, project
+from module_sources import ROOT, manifest, project
+from sdk_binary import dependency
 
 
 class MerlinPackTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        ctx=dependency()
+        cls.binary,cls.lock=ctx.__enter__()
+        cls.addClassCleanup(ctx.__exit__,None,None,None)
+
+
     def test_manifest(self):
-        m = manifest('merlin')
+        m = manifest('merlin',self.binary)
         self.assertEqual(m['hooks'], [{'id': 'merlin.soundid.new_species', 'package': 'com.labs.merlinbirdid.app', 'min_version': 4030276, 'max_version': 4030276}])
         self.assertEqual(m['entrypoint'], 'com.mikeyphw.hooklab.modules.merlin.Entrypoint')
         sources = project('merlin')
@@ -72,11 +80,13 @@ class MerlinPackTests(unittest.TestCase):
                 file.write_text(source, encoding='utf-8')
             classes = base / 'classes'
             classes.mkdir()
-            sources = (sorted(base.rglob('*.java')) + sorted(HOST_ROOT.glob('sdk/src/main/java/**/*.java'))
-                       + sorted(HOST_ROOT.glob('runtime/src/main/java/**/*.java')) + sorted(ROOT.glob('modules/merlin/src/*.java'))
-                       + [ROOT / 'scripts/qa/MerlinHookChecks.java'])
-            subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-d',str(classes),*map(str,sources)],check=True,timeout=60)
+            sources = sorted(base.rglob('*.java')) + sorted(ROOT.glob('modules/merlin/src/*.java')) + [ROOT/'scripts/qa/MerlinHookChecks.java']
             import os
-            out = subprocess.check_output(['java','-cp',str(classes)+os.pathsep+str(HOST_ROOT/'runtime/src/main/resources'),'MerlinHookChecks'],text=True,timeout=30)
+            sdk_jar=self.binary/'hooklab-sdk.jar'
+            testkit=self.binary/'hooklab-jvm-testkit.jar'
+            subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-proc:none','-sourcepath','',
+                            '-classpath',os.pathsep.join(map(str,(sdk_jar,testkit))),'-d',str(classes),*map(str,sources)],check=True,timeout=60)
+            out=subprocess.check_output(['java','-cp',os.pathsep.join(map(str,(classes,sdk_jar,testkit,self.binary))),
+                                         'MerlinHookChecks'],text=True,timeout=30)
             self.assertIn('MERLIN_HOOK_FIXTURE_PASS',out)
             print(out.strip())
