@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts/qa'))
-from module_sources import HOST_ROOT, manifest, project, strict, verify_host
+from module_sources import manifest, project, strict
+from sdk_binary import dependency, canonical, reviewed_lock
 
 
 def run(*args, **kwargs):
@@ -25,8 +26,7 @@ def digest(path):
 
 
 def test():
-    verify_host()
-    run(sys.executable,'-B','-m','unittest','discover','-s','scripts/qa','-p','test_merlin_pack.py',cwd=ROOT)
+    run(sys.executable,'-B','-m','unittest','discover','-s','scripts/qa','-p','test_*.py',cwd=ROOT)
 
 
 def source_identity():
@@ -50,27 +50,71 @@ def verify_dex(path):
             or struct.unpack_from('<I',raw,8)[0]!=zlib.adler32(raw[12:])):
         raise ValueError('DEX header or checksum refused')
 
+    def table(header,width):
+        count,offset=struct.unpack_from('<II',raw,header)
+        if not 0<count<=65536 or offset<112 or offset%4 or offset+count*width>len(raw):
+            raise ValueError('DEX table bounds')
+        return count,offset
 
-def verify(out):
-    lock=verify_host();identity=source_identity()
+    strings,so=table(56,4);types,to=table(64,4);classes,co=table(96,32)
+    names=set()
+    for i in range(classes):
+        typ=struct.unpack_from('<I',raw,co+i*32)[0]
+        if typ>=types:raise ValueError('DEX class type bounds')
+        index=struct.unpack_from('<I',raw,to+typ*4)[0]
+        if index>=strings:raise ValueError('DEX descriptor index bounds')
+        offset=struct.unpack_from('<I',raw,so+index*4)[0]
+        if not 112<=offset<len(raw):raise ValueError('DEX descriptor bounds')
+        length=0
+        for shift in range(0,35,7):
+            if offset>=len(raw):raise ValueError('truncated DEX descriptor')
+            octet=raw[offset];offset+=1
+            length|=(octet&127)<<shift
+            if octet<128:break
+        else:raise ValueError('DEX descriptor length refused')
+        if not 0<length<=512 or offset+length>=len(raw) or raw[offset+length]!=0:
+            raise ValueError('DEX descriptor length refused')
+        name=raw[offset:offset+length]
+        if not re.fullmatch(rb'Lcom/mikeyphw/hooklab/modules/merlin/[A-Za-z0-9_$]+;',name) or name in names:
+            raise ValueError('non-module or duplicate DEX class')
+        names.add(name)
+    if b'Lcom/mikeyphw/hooklab/modules/merlin/Entrypoint;' not in names:
+        raise ValueError('missing module DEX entrypoint')
+
+
+def receipt(out,lock,identity):
+    return {'schema':'hooklab.modules.unsigned-build.v2','status':'UNSIGNED_NOT_INSTALLABLE',
+            'sdk_lock_sha256':hashlib.sha256(canonical(lock)).hexdigest(),
+            'sdk_archive_sha256':lock['archive_sha256'],'sdk_distribution_version':lock['version'],
+            'sdk_version':lock['sdk_version'],'api':lock['api'],'host_commit':lock['source_sha'],'host_tree':lock['source_tree'],
+            **identity,'files':{name:digest(out/name) for name in ('classes.dex','manifest.json')}}
+
+
+def verify_materialized(out,binary,lock,identity):
     if out.is_symlink() or not out.is_dir() or {p.name for p in out.iterdir()}!={'classes.dex','manifest.json','receipt.json'}:
         raise ValueError('unsigned artifact inventory')
+    if any(p.is_symlink() or not p.is_file() for p in out.iterdir()):
+        raise ValueError('unsigned artifact member refused')
     verify_dex(out/'classes.dex')
-    files={name:digest(out/name) for name in ('classes.dex','manifest.json') if (out/name).is_file() and not (out/name).is_symlink()}
-    expected={'schema':'hooklab.modules.unsigned-build.v1','status':'UNSIGNED_NOT_INSTALLABLE','host_commit':lock['commit'],'host_tree':lock['tree'],**identity,'files':files}
-    if set(files)!={'classes.dex','manifest.json'} or strict(out/'receipt.json')!=expected or strict(out/'manifest.json')!=manifest('merlin'):
+    if strict(out/'receipt.json')!=receipt(out,lock,identity) or strict(out/'manifest.json')!=manifest('merlin',binary):
         raise ValueError('unsigned artifact receipt mismatch')
     print('UNSIGNED_MODULE_ARTIFACT_VERIFIED_NOT_INSTALLABLE')
 
 
+def verify(out):
+    identity=source_identity()
+    with dependency() as (binary,lock):
+        verify_materialized(out,binary,lock,identity)
+
+
 def build(out):
     # Hosted Android toolchain only, no Gradle. Outputs are explicitly unsigned.
-    lock=verify_host()
     if os.getenv('GITHUB_ACTIONS')!='true' or os.getenv('RUNNER_OS')!='Linux':
         raise ValueError('hosted D8 build only')
     identity=source_identity()
     out=out.absolute()
-    if out.exists() or out.is_symlink() or not out.parent.is_dir() or out.parent.resolve()!=out.parent or out.is_relative_to(ROOT):raise ValueError('fresh external output directory required')
+    if out.exists() or out.is_symlink() or not out.parent.is_dir() or out.parent.resolve()!=out.parent or out.is_relative_to(ROOT):
+        raise ValueError('fresh external output directory required')
     sdk=Path(os.environ.get('ANDROID_HOME',''))
     if not sdk.is_absolute():raise ValueError('absolute Android SDK root required')
     android=sdk/'platforms/android-37.0/android.jar'
@@ -78,22 +122,22 @@ def build(out):
     if not android.is_file() or not d8.is_file():raise ValueError('pinned Android SDK packages missing')
     src=ROOT/'modules/merlin/src'
     sources=project('merlin')
-    with tempfile.TemporaryDirectory(prefix='hooklab-module-build-') as tmp:
-        work=Path(tmp);sdkclasses=work/'sdk';sdkclasses.mkdir();classes=work/'classes';classes.mkdir();dex=work/'dex';dex.mkdir()
-        sdkjar=work/'sdk.jar';payload=work/'payload.jar'
-        run('javac','--release','17','-Xlint:all','-Werror','-d',sdkclasses,*sorted(HOST_ROOT.glob('sdk/src/main/java/**/*.java')))
-        run('jar','--create','--file',sdkjar,'-C',sdkclasses,'.')
-        run('javac','--release','17','-encoding','UTF-8','-classpath',f'{android}:{sdkjar}','-d',classes,*[src/p for p in sorted(sources)])
+    with dependency() as (binary,lock), tempfile.TemporaryDirectory(prefix='hooklab-module-build-') as tmp:
+        work=Path(tmp);classes=work/'classes';classes.mkdir();dex=work/'dex';dex.mkdir()
+        sdkjar=binary/'hooklab-sdk.jar';payload=work/'payload.jar'
+        # Only module sources enter the payload. The testkit is never a D8 input or classpath.
+        run('javac','--release','17','-encoding','UTF-8','-proc:none','-sourcepath','','-classpath',
+            os.pathsep.join(map(str,(android,sdkjar))),'-d',classes,*[src/p for p in sorted(sources)])
         run('jar','--create','--file',payload,'-C',classes,'.')
         run(d8,'--release','--min-api','29','--lib',android,'--classpath',sdkjar,'--output',dex,payload)
         if {p.name for p in dex.iterdir()}!={'classes.dex'}:raise ValueError('single DEX expected')
         verify_dex(dex/'classes.dex')
-        if verify_host()!=lock or source_identity()!=identity:raise ValueError('build input drift')
+        if reviewed_lock()!=lock or source_identity()!=identity:raise ValueError('build input drift')
         out.mkdir()
         (out/'classes.dex').write_bytes((dex/'classes.dex').read_bytes())
-        (out/'manifest.json').write_text(json.dumps(manifest('merlin'),sort_keys=True,separators=(',',':')))
-        (out/'receipt.json').write_text(json.dumps({'schema':'hooklab.modules.unsigned-build.v1','status':'UNSIGNED_NOT_INSTALLABLE','host_commit':lock['commit'],'host_tree':lock['tree'],**identity,'files':{p.name:digest(p) for p in out.iterdir()}},sort_keys=True,indent=2)+'\n')
-        verify(out)
+        (out/'manifest.json').write_text(json.dumps(manifest('merlin',binary),sort_keys=True,separators=(',',':')))
+        (out/'receipt.json').write_text(json.dumps(receipt(out,lock,identity),sort_keys=True,indent=2)+'\n')
+        verify_materialized(out,binary,lock,identity)
 
 
 def main():
