@@ -25,3 +25,17 @@ acceptance gates. Native Devtool retains the existing source-check command job.
 The original HookLab history is preserved. The seed lock records the original
 module-source hashes (the Python fixture's host-root imports are redirected).
 Do not treat the snapshot as permission to delete fallback implementations.
+
+## ObtainX (SEP04 candidate)
+
+The independent ObtainX pack includes the exact reviewed Neo Store 1.3.3/1304
+and Droid-ify 0.7.8/780 migration sources, with additional revocation checks
+for queued work and explicit preview dispatch. Both hooks remain individually
+scoped. No automatic import or installation is added.
+
+`python3 -B tools/check.py test --module obtainx` runs its local source/SDK
+fixtures. Hosted CI builds and independently verifies a separate
+`obtainx-unsigned-<run>-<attempt>` artifact. The artifact cannot be installed
+or signed by this repository; HookLab still owns signing, ART, manager
+acceptance and guarded fallback retirement. A successful candidate build is
+not authorization to switch off existing built-ins.

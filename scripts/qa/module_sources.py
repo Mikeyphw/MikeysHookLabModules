@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+ROSTER = ('merlin','obtainx')
 
 
 def require(ok, reason):
@@ -25,29 +26,29 @@ def strict(path):
 
 
 def manifest(module, binary):
-    require(module=='merlin','unreviewed module')
+    require(module in ROSTER,'unreviewed module')
     value=strict(ROOT/'modules'/module/'manifest.json')
     require(set(value)=={'schema','module_id','version','sdk_min','sdk_max','api','entrypoint','hooks'}
             and value['schema']=='hooklab.module.manifest.v1' and value['module_id']==module
             and value['sdk_min']==value['sdk_max']==1 and value['api']==102
-            and value['entrypoint']=='com.mikeyphw.hooklab.modules.merlin.Entrypoint'
+            and value['entrypoint']==f'com.mikeyphw.hooklab.modules.{module}.Entrypoint'
             and re.fullmatch(r'(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})',value['version']),'manifest policy')
     host=strict(binary/'META-INF/hooklab/builtin-registry.json')
     hooks=[{k:h[k] for k in ('id','package','min_version','max_version')} for h in host['hooks'] if h['module']==module]
-    require(value['hooks']==hooks,'hook scope changed')
+    require(value['hooks']==sorted(hooks,key=lambda h:h['id']),'hook scope changed')
     return value
 
 
 def project(module):
-    require(module=='merlin','unreviewed module')
+    require(module in ROSTER,'unreviewed module')
     base=ROOT/'modules'/module/'src'
     require(base.is_dir() and base.resolve()==base,'pack source directory refused')
     files={}
     for p in sorted(base.iterdir()):
         require(p.is_file() and not p.is_symlink() and re.fullmatch(r'[A-Za-z_$][A-Za-z0-9_$]*\.java',p.name) and p.stat().st_size<=512*1024,'pack source refused')
         text=p.read_text(encoding='utf-8')
-        require(re.findall(r'^\s*package\s+([^;]+);',text,re.MULTILINE)==['com.mikeyphw.hooklab.modules.merlin'] and 'io.github.libxposed' not in text and 'com.mikeyphw.hooklab.core.' not in text,'pack namespace refused')
-        require(all(imp.startswith(('java.','javax.crypto.','android.','com.mikeyphw.hooklab.sdk.','com.mikeyphw.hooklab.modules.merlin.')) for imp in re.findall(r'^\s*import\s+(?:static\s+)?([^;]+);',text,re.MULTILINE)),'unreviewed pack dependency')
+        require(re.findall(r'^\s*package\s+([^;]+);',text,re.MULTILINE)==[f'com.mikeyphw.hooklab.modules.{module}'] and 'io.github.libxposed' not in text and 'com.mikeyphw.hooklab.core.' not in text,'pack namespace refused')
+        require(all(imp.startswith(('java.','javax.crypto.','android.','com.mikeyphw.hooklab.sdk.',f'com.mikeyphw.hooklab.modules.{module}.')) for imp in re.findall(r'^\s*import\s+(?:static\s+)?([^;]+);',text,re.MULTILINE)),'unreviewed pack dependency')
         files[p.name]=text
     require('Entrypoint.java' in files and len(files)<=128,'missing entrypoint or excessive inventory')
     return files

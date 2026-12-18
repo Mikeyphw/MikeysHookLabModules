@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts/qa'))
-from module_sources import manifest, project, strict
+from module_sources import ROSTER, manifest, project, strict
 from sdk_binary import dependency, canonical, reviewed_lock
 
 
@@ -25,8 +25,10 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def test():
-    run(sys.executable,'-B','-m','unittest','discover','-s','scripts/qa','-p','test_*.py',cwd=ROOT)
+def test(module=None):
+    if module is not None and module not in ROSTER:raise ValueError('unreviewed module')
+    pattern='test_*.py' if module is None else 'test_'+module+'_pack.py'
+    run(sys.executable,'-B','-m','unittest','discover','-s','scripts/qa','-p',pattern,cwd=ROOT)
 
 
 def source_identity():
@@ -40,7 +42,9 @@ def source_identity():
     return {'source_sha':source,'source_tree':tree}
 
 
-def verify_dex(path):
+def verify_dex(path,module='merlin'):
+    if module not in ROSTER:raise ValueError('unreviewed module')
+    prefix=b'Lcom/mikeyphw/hooklab/modules/'+module.encode()+b'/'
     if path.is_symlink() or not path.is_file() or not 112 < path.stat().st_size <= 16*1024*1024:
         raise ValueError('DEX inventory refused')
     raw=path.read_bytes()
@@ -75,10 +79,10 @@ def verify_dex(path):
         if not 0<length<=512 or offset+length>=len(raw) or raw[offset+length]!=0:
             raise ValueError('DEX descriptor length refused')
         name=raw[offset:offset+length]
-        if not re.fullmatch(rb'Lcom/mikeyphw/hooklab/modules/merlin/[A-Za-z0-9_$]+;',name) or name in names:
+        if not re.fullmatch(re.escape(prefix)+rb'[A-Za-z0-9_$]+;',name) or name in names:
             raise ValueError('non-module or duplicate DEX class')
         names.add(name)
-    if b'Lcom/mikeyphw/hooklab/modules/merlin/Entrypoint;' not in names:
+    if prefix+b'Entrypoint;' not in names:
         raise ValueError('missing module DEX entrypoint')
 
 
@@ -90,24 +94,24 @@ def receipt(out,lock,identity):
             **identity,'files':{name:digest(out/name) for name in ('classes.dex','manifest.json')}}
 
 
-def verify_materialized(out,binary,lock,identity):
+def verify_materialized(out,binary,lock,identity,module='merlin'):
     if out.is_symlink() or not out.is_dir() or {p.name for p in out.iterdir()}!={'classes.dex','manifest.json','receipt.json'}:
         raise ValueError('unsigned artifact inventory')
     if any(p.is_symlink() or not p.is_file() for p in out.iterdir()):
         raise ValueError('unsigned artifact member refused')
-    verify_dex(out/'classes.dex')
-    if strict(out/'receipt.json')!=receipt(out,lock,identity) or strict(out/'manifest.json')!=manifest('merlin',binary):
+    verify_dex(out/'classes.dex',module)
+    if strict(out/'receipt.json')!=receipt(out,lock,identity) or strict(out/'manifest.json')!=manifest(module,binary):
         raise ValueError('unsigned artifact receipt mismatch')
     print('UNSIGNED_MODULE_ARTIFACT_VERIFIED_NOT_INSTALLABLE')
 
 
-def verify(out):
+def verify(out,module='merlin'):
     identity=source_identity()
     with dependency() as (binary,lock):
-        verify_materialized(out,binary,lock,identity)
+        verify_materialized(out,binary,lock,identity,module)
 
 
-def build(out):
+def build(out,module='merlin'):
     # Hosted Android toolchain only, no Gradle. Outputs are explicitly unsigned.
     if os.getenv('GITHUB_ACTIONS')!='true' or os.getenv('RUNNER_OS')!='Linux':
         raise ValueError('hosted D8 build only')
@@ -120,8 +124,8 @@ def build(out):
     android=sdk/'platforms/android-37.0/android.jar'
     d8=sdk/'build-tools/36.0.0/d8'
     if not android.is_file() or not d8.is_file():raise ValueError('pinned Android SDK packages missing')
-    src=ROOT/'modules/merlin/src'
-    sources=project('merlin')
+    sources=project(module)
+    src=ROOT/'modules'/module/'src'
     with dependency() as (binary,lock), tempfile.TemporaryDirectory(prefix='hooklab-module-build-') as tmp:
         work=Path(tmp);classes=work/'classes';classes.mkdir();dex=work/'dex';dex.mkdir()
         sdkjar=binary/'hooklab-sdk.jar';payload=work/'payload.jar'
@@ -131,23 +135,23 @@ def build(out):
         run('jar','--create','--file',payload,'-C',classes,'.')
         run(d8,'--release','--min-api','29','--lib',android,'--classpath',sdkjar,'--output',dex,payload)
         if {p.name for p in dex.iterdir()}!={'classes.dex'}:raise ValueError('single DEX expected')
-        verify_dex(dex/'classes.dex')
+        verify_dex(dex/'classes.dex',module)
         if reviewed_lock()!=lock or source_identity()!=identity:raise ValueError('build input drift')
         out.mkdir()
         (out/'classes.dex').write_bytes((dex/'classes.dex').read_bytes())
-        (out/'manifest.json').write_text(json.dumps(manifest('merlin',binary),sort_keys=True,separators=(',',':')))
+        (out/'manifest.json').write_text(json.dumps(manifest(module,binary),sort_keys=True,separators=(',',':')))
         (out/'receipt.json').write_text(json.dumps(receipt(out,lock,identity),sort_keys=True,indent=2)+'\n')
-        verify_materialized(out,binary,lock,identity)
+        verify_materialized(out,binary,lock,identity,module)
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('test','build','verify'));p.add_argument('--out',type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('test','build','verify'));p.add_argument('--out',type=Path);p.add_argument('--module',choices=ROSTER);a=p.parse_args()
     try:
-        if a.action=='test':test()
+        if a.action=='test':test(a.module)
         else:
             if a.out is None:raise ValueError('--out required')
-            if a.action=='build':build(a.out)
-            else:verify(a.out)
+            if a.action=='build':build(a.out,a.module or 'merlin')
+            else:verify(a.out,a.module or 'merlin')
         return 0
     except (OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError) as exc:
         print('MODULE_CHECK_REFUSED: '+str(exc),file=sys.stderr);return 2
