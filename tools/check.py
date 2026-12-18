@@ -76,10 +76,12 @@ def verify_dex(path,module='merlin'):
             length|=(octet&127)<<shift
             if octet<128:break
         else:raise ValueError('DEX descriptor length refused')
-        if not 0<length<=512 or offset+length>=len(raw) or raw[offset+length]!=0:
+        if not 0<length<=256 or offset+length>=len(raw) or raw[offset+length]!=0:
             raise ValueError('DEX descriptor length refused')
         name=raw[offset:offset+length]
-        if not re.fullmatch(re.escape(prefix)+rb'[A-Za-z0-9_$]+;',name) or name in names:
+        # Match the host Go and Java pack readers: D8 emits names such as
+        # SourcePolicy-IA and companion -CC classes. The package remains exact.
+        if not re.fullmatch(re.escape(prefix)+rb'[A-Za-z0-9_$-]+;',name) or name in names:
             # Bounded public class descriptor, never payload or arbitrary bytes.
             detail=name.decode('ascii') if re.fullmatch(rb'[A-Za-z0-9_$;/.-]{1,512}',name) else 'non-ASCII-or-invalid'
             raise ValueError('non-module or duplicate DEX class: '+detail)

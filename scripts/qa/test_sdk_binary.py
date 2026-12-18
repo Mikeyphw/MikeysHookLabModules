@@ -145,6 +145,13 @@ class DexBoundaryTests(unittest.TestCase):
         merlin=b'Lcom/mikeyphw/hooklab/modules/merlin/Entrypoint;'
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/'classes.dex'
+            p.write_bytes(dex_fixture([obtainx,b'Lcom/mikeyphw/hooklab/modules/obtainx/SourcePolicy-IA;',
+                b'Lcom/mikeyphw/hooklab/modules/obtainx/SourcePolicy-CC;']));check.verify_dex(p,'obtainx')
+            for foreign in (b'Lcom/mikeyphw/hooklab/modules/merlin/SourcePolicy-IA;',
+                            b'Lcom/mikeyphw/hooklab/modules/obtainx//SourcePolicy-IA;',
+                            b'Lcom/mikeyphw/hooklab/modules/obtainx/SourcePolicy.IA;'):
+                p.write_bytes(dex_fixture([obtainx,foreign]))
+                with self.assertRaises(ValueError):check.verify_dex(p,'obtainx')
             p.write_bytes(dex_fixture([obtainx]));check.verify_dex(p,'obtainx')
             with self.assertRaises(ValueError):check.verify_dex(p,'merlin')
             p.write_bytes(dex_fixture([obtainx,merlin]))
