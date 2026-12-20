@@ -29,6 +29,14 @@ jobs:
       - uses: android-actions/setup-android@v4.0.4
       - name: Install reviewed Android build package versions
         run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+      - name: Compile independent MCC presentation (not an installable pack)
+        working-directory: modules-workspace
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/mcc-presentation"
+          javac --release 17 -proc:none -sourcepath '' \
+            -classpath "$ANDROID_HOME/platforms/android-37.0/android.jar" \
+            -d "$RUNNER_TEMP/mcc-presentation" modules/mcc/src/*.java
       - name: Build isolated unsigned DEX
         working-directory: modules-workspace
         run: python3 -B tools/check.py build --out "$RUNNER_TEMP/merlin-unsigned"
