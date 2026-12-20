@@ -56,11 +56,11 @@ class BinaryTests(unittest.TestCase):
         cls.data=sdk.verify_bytes(cls.raw,cls.lock)
 
     def test_exact_published_archive_and_materialization(self):
-        self.assertEqual(set(self.data),sdk.MEMBERS)
+        self.assertEqual(set(self.data),sdk.member_inventory(self.lock['version']))
         with mock.patch.object(sdk,'acquire',return_value=self.raw),sdk.dependency() as (binary,lock):
             self.assertEqual(lock,self.lock)
             self.assertEqual(manifest('merlin',binary)['sdk_max'],lock['sdk_version'])
-            self.assertEqual({p.relative_to(binary).as_posix() for p in binary.rglob('*') if p.is_file()},sdk.MEMBERS)
+            self.assertEqual({p.relative_to(binary).as_posix() for p in binary.rglob('*') if p.is_file()},sdk.member_inventory(self.lock['version']))
             for name,raw in self.data.items():self.assertEqual((binary/name).read_bytes(),raw)
         self.assertFalse(binary.exists())
 

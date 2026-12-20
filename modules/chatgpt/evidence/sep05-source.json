@@ -1,0 +1,19 @@
+{
+  "files": {
+    "manifest.json": "725cceda5028f4863df6755fac73c92bef8f067e974b3b251672403946bb5260",
+    "src/AsyncCopyTrace.java": "63e40d86d76e1153db6f09c38c4ccd39a35fd10248fa96594514644a70621ea7",
+    "src/ChatGptCodeProbe.java": "8bcc2b15f5928aff740b40f97a647188a9a707bb3bcbbe495db76790d4b6e9dc",
+    "src/ChatGptTermuxHandoff.java": "fddc8673a7b3c4d4263e8391b6180565c52ee554869f4adf2cc6db24a3439668",
+    "src/CodeBlockActionMatcher.java": "a56ac25f887c907ddcea4f57f09cabdbae6f66abae1880f76523c64e0f2470f0",
+    "src/CodeBlockProbeMatcher.java": "aee2f00d26c4c37feec5bc047e05bf01057fcd58d5ac2ab862285ae42f7ce3d6",
+    "src/CopyButtonCausalityTracker.java": "14d1d45bd21d7df7a76f51d906fbc638ef6684c50d8be0af7d85c366b79aaf25",
+    "src/Entrypoint.java": "8ddcd78880632040b6e3263637ce3f6a4a0b9372a8282208274a5be9b0fcee3a",
+    "src/TermuxOfferGate.java": "6534490a7f2b3f7927c85fd2a0beda2a4fdded6e74f9b5ba4e03d606c19add4f",
+    "src/VerboseLogs.java": "a4d10ac5d89f54635b74b2f83a49167da1a45ba44a44362ee518bb2bb78e61da",
+    "ui/Provider.java": "233203b2673be2024bd62a9891d2c0a8aa9cf74786e3590ebba97e98e267e4e8",
+    "ui/resources.json": "c63d98dbd57327f1b254767fbf6db39e4d96ab10c815568eedab7a94bb564d2a"
+  },
+  "host_commit": "6353592d770f7ac2762edda45880f752f66fb577",
+  "host_tree": "ff206eb76c28b414215007b338b46ea5f2b289b3",
+  "schema": "hooklab.sep05.source.v1"
+}

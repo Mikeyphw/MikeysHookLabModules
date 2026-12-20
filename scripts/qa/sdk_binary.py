@@ -18,7 +18,10 @@ JARS = ('hooklab-sdk.jar', 'hooklab-jvm-testkit.jar')
 
 MANIFEST = 'sdk-manifest.json'
 
-MEMBERS = {*JARS, MANIFEST, *POLICY_FILES}
+UI_SOURCE = "app/src/main/java/com/mikeyphw/hooklab/packs/ModuleUiProvider.java"
+UI_MEMBER = "ui-api/ModuleUiProvider.java"
+LEGACY_MEMBERS = {*JARS, MANIFEST, *POLICY_FILES}
+MEMBERS = LEGACY_MEMBERS | {UI_MEMBER}
 
 MAX_MEMBER = 8 * 1024 * 1024
 
@@ -56,6 +59,13 @@ def strict(raw):
 
 def matches(pattern, value):
     return isinstance(value, str) and re.fullmatch(pattern, value) is not None
+
+def has_ui_api(version):
+    require(matches(SEMVER,version), "invalid SDK version")
+    return tuple(map(int,version.split("."))) >= (1,1,0)
+
+def member_inventory(version):
+    return MEMBERS if has_ui_api(version) else LEGACY_MEMBERS
 
 def members(raw, expected=None, prefix=None):
     require(0 < len(raw) <= MAX_ARCHIVE, 'archive size refused')
@@ -99,7 +109,7 @@ def verify_bytes(raw, lock):
             and matches(SHA,lock['inputs_sha256']) and matches(SHA,lock['archive_sha256'])
             and type(lock['archive_size']) is int and 0 < lock['archive_size'] <= MAX_ARCHIVE, 'invalid independent SDK lock')
     require(len(raw) == lock['archive_size'] and digest(raw) == lock['archive_sha256'], 'SDK archive digest mismatch')
-    data = members(raw, MEMBERS)
+    data = members(raw, member_inventory(lock['version']))
     manifest = strict(data[MANIFEST])
     require(set(manifest) == {'schema','repository','version','sdk_version','api','java_release','compiler','source_sha','source_tree','inputs_sha256','source_files','files'}
             and manifest['schema'] == 'hooklab.sdk.distribution.v1' and manifest['repository'] == REPO and manifest['java_release'] == 17
@@ -109,7 +119,7 @@ def verify_bytes(raw, lock):
     files = manifest['source_files']
     require(isinstance(files,dict) and 0 < len(files) <= 1024 and all(matches(SHA,v) for v in files.values())
             and digest(canonical(files)) == lock['inputs_sha256']
-            and all(matches(r'(?:sdk|runtime)/src/main/java/(?:[A-Za-z0-9_$]+/)*[A-Za-z0-9_$]+\.java', n) or n in {RESOURCES+p for p in POLICY_FILES} for n in files), 'SDK input inventory mismatch')
+            and all(matches(r'(?:sdk|runtime)/src/main/java/(?:[A-Za-z0-9_$]+/)*[A-Za-z0-9_$]+\.java', n) or n in {RESOURCES+p for p in POLICY_FILES} or (has_ui_api(lock['version']) and n==UI_SOURCE) for n in files), 'SDK input inventory mismatch')
     require(manifest['files'] == {n:{'sha256':digest(b),'size':len(b)} for n,b in data.items() if n != MANIFEST}, 'SDK member digest mismatch')
     sdk = jar_classes(data[JARS[0]], 'com/mikeyphw/hooklab/sdk/')
     testkit = jar_classes(data[JARS[1]], 'com/mikeyphw/hooklab/runtime/')
@@ -117,6 +127,8 @@ def verify_bytes(raw, lock):
             and 'com/mikeyphw/hooklab/runtime/pack/PackHookTransaction.class' in testkit, 'missing SDK binary contract')
     for name in POLICY_FILES:
         require(files.get(RESOURCES+name) == digest(data[name]), 'reviewed policy digest mismatch')
+    if has_ui_api(lock['version']):
+        require(files.get(UI_SOURCE)==digest(data[UI_MEMBER]), 'UI ABI source digest mismatch')
     registry = strict(data[POLICY_FILES[0]])
     require(registry['sdk_min'] <= lock['sdk_version'] <= registry['sdk_max'], 'SDK compatibility mismatch')
     return data

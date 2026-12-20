@@ -53,3 +53,15 @@ jobs:
           path: ${{ runner.temp }}/obtainx-unsigned/
           if-no-files-found: error
           retention-days: 14
+      - name: Build isolated ChatGPT unsigned runtime and UI DEX
+        working-directory: modules-workspace
+        run: python3 -B tools/check.py build --module chatgpt --out "$RUNNER_TEMP/chatgpt-unsigned"
+      - name: Verify exact ChatGPT unsigned artifact receipt
+        working-directory: modules-workspace
+        run: python3 -B tools/check.py verify --module chatgpt --out "$RUNNER_TEMP/chatgpt-unsigned"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: chatgpt-unsigned-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/chatgpt-unsigned/
+          if-no-files-found: error
+          retention-days: 14

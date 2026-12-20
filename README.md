@@ -39,3 +39,21 @@ fixtures. Hosted CI builds and independently verifies a separate
 or signed by this repository; HookLab still owns signing, ART, manager
 acceptance and guarded fallback retirement. A successful candidate build is
 not authorization to switch off existing built-ins.
+
+## ChatGPT (SEP05 independent candidate)
+
+The reviewed runtime projection and audited personal UI provider/resources
+are derived from host `6353592d770f7ac2762edda45880f752f66fb577`.
+The reviewed SDK lock advances to published 1.1.0; API 102 and ABI 1 are
+unchanged. Historical 1.0.x archives retain their original strict member
+inventory. Prior host external-source locks remain immutable.
+
+Run `python3 -B tools/check.py test --module chatgpt`. CI compiles the
+exported `ModuleUiProvider.java` interface against Android 37.0 and the
+binary SDK, then builds independent runtime and UI DEX with D8 36.0.0.
+The API, platform and SDK classes are compile-only and cannot be included
+in either payload. The source-bound v3 unsigned receipt binds both DEX
+files, resources, manifest and SDK identities. The existing host-owned
+configuration editor, opt-in scope and reviewed Termux execution boundaries
+are unchanged. Only real approved Modules evidence is sufficient for a host
+cutover; no signing key, automatic activation, or release claim is made here.
