@@ -20,3 +20,12 @@ runner = "command"
 command = ["python3", "-B", "tools/check.py", "test", "--module", "obtainx"]
 [targets.obtainx.workflows]
 ci = ["job:source"]
+
+[targets.chatgpt]
+runner = "command"
+root = "."
+[targets.chatgpt.jobs.source]
+runner = "command"
+command = ["python3", "-B", "tools/check.py", "test", "--module", "chatgpt"]
+[targets.chatgpt.workflows]
+ci = ["job:source"]

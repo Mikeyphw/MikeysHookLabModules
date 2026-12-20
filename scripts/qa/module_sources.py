@@ -4,7 +4,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ROSTER = ('merlin','obtainx')
+ROSTER = ('merlin','obtainx','chatgpt')
+UI_MODULES = ('chatgpt',)
 
 
 def require(ok, reason):
@@ -52,3 +53,18 @@ def project(module):
         files[p.name]=text
     require('Entrypoint.java' in files and len(files)<=128,'missing entrypoint or excessive inventory')
     return files
+
+
+def ui_project(module):
+    require(module in UI_MODULES,'unreviewed UI module')
+    base=ROOT/'modules'/module/'ui'
+    require(base.is_dir() and base.resolve()==base and {p.name for p in base.iterdir()}=={'Provider.java','resources.json'},'UI source inventory')
+    provider=base/'Provider.java';resources=base/'resources.json'
+    require(all(p.is_file() and not p.is_symlink() and 0<p.stat().st_size<=512*1024 for p in (provider,resources)),'UI source refused')
+    text=provider.read_text(encoding='utf-8')
+    namespace='com.mikeyphw.hooklab.moduleui.'+module
+    require(re.findall(r'^\s*package\s+([^;]+);',text,re.MULTILINE)==[namespace],'UI namespace refused')
+    require(all(imp.startswith(('java.','android.','com.mikeyphw.hooklab.sdk.',namespace+'.')) or imp=='com.mikeyphw.hooklab.packs.ModuleUiProvider' for imp in re.findall(r'^\s*import\s+(?:static\s+)?([^;]+);',text,re.MULTILINE)),'UI dependency refused')
+    data=strict(resources)
+    require(data.get('schema')=='hooklab.module.ui-resources.v1' and data.get('module_id')==module,'UI resource identity')
+    return provider,resources

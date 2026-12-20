@@ -13,8 +13,8 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts/qa'))
-from module_sources import ROSTER, manifest, project, strict
-from sdk_binary import dependency, canonical, reviewed_lock
+from module_sources import ROSTER, UI_MODULES, manifest, project, strict, ui_project
+from sdk_binary import dependency, canonical, reviewed_lock, UI_MEMBER
 
 
 def run(*args, **kwargs):
@@ -42,10 +42,11 @@ def source_identity():
     return {'source_sha':source,'source_tree':tree}
 
 
-def verify_dex(path,module='merlin'):
+def verify_dex(path,module='merlin',role='runtime'):
     if module not in ROSTER:raise ValueError('unreviewed module')
-    prefix=b'Lcom/mikeyphw/hooklab/modules/'+module.encode()+b'/'
-    if path.is_symlink() or not path.is_file() or not 112 < path.stat().st_size <= 16*1024*1024:
+    if role not in ('runtime','ui') or (role=='ui' and module not in UI_MODULES):raise ValueError('unreviewed DEX role')
+    prefix=b'Lcom/mikeyphw/hooklab/'+(b'modules/' if role=='runtime' else b'moduleui/')+module.encode()+b'/'
+    if path.is_symlink() or not path.is_file() or not 112 < path.stat().st_size <= (1024*1024 if role=='ui' else 8*1024*1024):
         raise ValueError('DEX inventory refused')
     raw=path.read_bytes()
     if (not re.fullmatch(rb'dex\n0(?:35|37|38|39|40)\x00',raw[:8])
@@ -86,25 +87,31 @@ def verify_dex(path,module='merlin'):
             detail=name.decode('ascii') if re.fullmatch(rb'[A-Za-z0-9_$;/.-]{1,512}',name) else 'non-ASCII-or-invalid'
             raise ValueError('non-module or duplicate DEX class: '+detail)
         names.add(name)
-    if prefix+b'Entrypoint;' not in names:
+    if prefix+(b'Entrypoint;' if role=='runtime' else b'Provider;') not in names:
         raise ValueError('missing module DEX entrypoint')
 
 
-def receipt(out,lock,identity):
-    return {'schema':'hooklab.modules.unsigned-build.v2','status':'UNSIGNED_NOT_INSTALLABLE',
+def payload_names(module):
+    return ('classes.dex','manifest.json','ui.dex','ui-resources.json') if module in UI_MODULES else ('classes.dex','manifest.json')
+
+def receipt(out,lock,identity,module='merlin'):
+    return {'schema':'hooklab.modules.unsigned-build.v3' if module in UI_MODULES else 'hooklab.modules.unsigned-build.v2','status':'UNSIGNED_NOT_INSTALLABLE',
             'sdk_lock_sha256':hashlib.sha256(canonical(lock)).hexdigest(),
             'sdk_archive_sha256':lock['archive_sha256'],'sdk_distribution_version':lock['version'],
             'sdk_version':lock['sdk_version'],'api':lock['api'],'host_commit':lock['source_sha'],'host_tree':lock['source_tree'],
-            **identity,'files':{name:digest(out/name) for name in ('classes.dex','manifest.json')}}
+            **identity,'files':{name:digest(out/name) for name in payload_names(module)}}
 
 
 def verify_materialized(out,binary,lock,identity,module='merlin'):
-    if out.is_symlink() or not out.is_dir() or {p.name for p in out.iterdir()}!={'classes.dex','manifest.json','receipt.json'}:
+    if out.is_symlink() or not out.is_dir() or {p.name for p in out.iterdir()}!=set(payload_names(module))|{'receipt.json'}:
         raise ValueError('unsigned artifact inventory')
     if any(p.is_symlink() or not p.is_file() for p in out.iterdir()):
         raise ValueError('unsigned artifact member refused')
     verify_dex(out/'classes.dex',module)
-    if strict(out/'receipt.json')!=receipt(out,lock,identity) or strict(out/'manifest.json')!=manifest(module,binary):
+    if module in UI_MODULES:
+        verify_dex(out/'ui.dex',module,'ui')
+        if (out/'ui-resources.json').read_bytes()!=ui_project(module)[1].read_bytes():raise ValueError('UI resources differ from source')
+    if strict(out/'receipt.json')!=receipt(out,lock,identity,module) or strict(out/'manifest.json')!=manifest(module,binary):
         raise ValueError('unsigned artifact receipt mismatch')
     print('UNSIGNED_MODULE_ARTIFACT_VERIFIED_NOT_INSTALLABLE')
 
@@ -140,11 +147,23 @@ def build(out,module='merlin'):
         run(d8,'--release','--min-api','29','--lib',android,'--classpath',sdkjar,'--output',dex,payload)
         if {p.name for p in dex.iterdir()}!={'classes.dex'}:raise ValueError('single DEX expected')
         verify_dex(dex/'classes.dex',module)
+        if module in UI_MODULES:
+            provider,resources=ui_project(module)
+            api=work/'api';api.mkdir();api_jar=work/'api.jar';ui_classes=work/'ui-classes';ui_classes.mkdir();ui_jar=work/'ui.jar';ui_dex=work/'ui-dex';ui_dex.mkdir()
+            run('javac','--release','17','-encoding','UTF-8','-proc:none','-sourcepath','','-classpath',os.pathsep.join(map(str,(android,sdkjar))),'-d',api,binary/UI_MEMBER)
+            run('jar','--create','--file',api_jar,'-C',api,'.')
+            run('javac','--release','17','-encoding','UTF-8','-proc:none','-sourcepath','','-classpath',os.pathsep.join(map(str,(android,sdkjar,api_jar))),'-d',ui_classes,provider)
+            run('jar','--create','--file',ui_jar,'-C',ui_classes,'.')
+            run(d8,'--release','--min-api','29','--lib',android,'--classpath',sdkjar,'--classpath',api_jar,'--output',ui_dex,ui_jar)
+            if {p.name for p in ui_dex.iterdir()}!={'classes.dex'}:raise ValueError('single UI DEX expected')
+            verify_dex(ui_dex/'classes.dex',module,'ui')
         if reviewed_lock()!=lock or source_identity()!=identity:raise ValueError('build input drift')
         out.mkdir()
         (out/'classes.dex').write_bytes((dex/'classes.dex').read_bytes())
         (out/'manifest.json').write_text(json.dumps(manifest(module,binary),sort_keys=True,separators=(',',':')))
-        (out/'receipt.json').write_text(json.dumps(receipt(out,lock,identity),sort_keys=True,indent=2)+'\n')
+        if module in UI_MODULES:
+            (out/'ui.dex').write_bytes((ui_dex/'classes.dex').read_bytes());(out/'ui-resources.json').write_bytes(resources.read_bytes())
+        (out/'receipt.json').write_text(json.dumps(receipt(out,lock,identity,module),sort_keys=True,indent=2)+'\n')
         verify_materialized(out,binary,lock,identity,module)
 
 
